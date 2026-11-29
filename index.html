@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaç Paraydı? Eski fiyatlar bugün kaç lira eder</title>
+<meta name="description" content="2019'da 3 milyona aldığınız ev bugün kaç lira eder? Eski bir tutarı ve yılı yazın, dolar ve enflasyon üzerinden bugünün Türk lirasıyla değerini görün.">
+<meta property="og:title" content="Kaç Paraydı?">
+<meta property="og:description" content="Eski fiyatları bugünün Türk lirasıyla görün.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233fa9f5'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} body{margin:0} [hidden]{display:none!important}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: classic Turkish calculator page. White header with wordmark and blue section links, a bordered tool box with a grey tab title, then a grey-headed list box. Single light look by design. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #222831;
+  --muted: #5f6670;
+  --blue: #1f5fd6;
+  --btn: #4f86e8;
+  --sky: #3fa9f5;
+  --sky-soft: #eaf5fe;
+  --navy: #16325c;
+  --red: #e02424;
+  --box: #e4e6ea;
+  --tab: #ececec;
+  --soft-blue: #d8ecff;
+  --result: #f3f8ff;
+  --font: "Rubik", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; }
+a { color: var(--blue); }
+
+.topbar { background: var(--bg); box-shadow: 0 2px 10px rgba(20, 30, 50, .08); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.topbar-in {
+  max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px;
+}
+.logo { text-decoration: none; display: flex; align-items: center; gap: 10px; line-height: 1; }
+.logo svg { width: 40px; height: 40px; flex: none; }
+.logo b { font-size: 1.6rem; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+.logo b span { color: var(--sky); }
+nav { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+nav a { font-weight: 700; text-decoration: none; font-size: 1.02rem; }
+nav a:hover { text-decoration: underline; }
+
+main {
+  max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 34px 40px;
+}
+.intro { margin: 0; max-width: 70ch; color: var(--muted); }
+
+.tool { border: 1.5px solid #cfe0f3; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(22, 50, 92, .06); }
+.tool > h1 { margin: 0; background: var(--sky-soft); border-bottom: 1.5px solid #cfe0f3; padding: 14px 22px; font-size: 1.2rem; font-weight: 600; color: var(--navy); text-wrap: balance; }
+.tool > form, .tool > .result, .tool > .error, .tool > .share { margin-left: 22px; margin-right: 22px; }
+.tool > form { margin-top: 18px; }
+.tool > .share { margin-bottom: 18px; }
+.req { color: var(--red); font-weight: 700; }
+.note { margin: 0 0 18px; }
+.frow { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px 18px; align-items: center; margin-bottom: 16px; }
+.frow > label { font-weight: 700; }
+.ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.ctl small { color: var(--muted); }
+input[type="text"], select {
+  font: inherit; font-size: 1.05rem; padding: 8px 10px; border: 1px solid #9aa1ab; border-radius: 6px; background: #fff; color: var(--ink);
+}
+#amount { width: 230px; max-width: 100%; font-weight: 700; }
+select { min-width: 160px; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #9cc2ff; outline-offset: 2px; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 16px; }
+.check input { margin-top: 5px; width: 16px; height: 16px; flex: none; }
+
+.buttons { display: flex; justify-content: space-around; gap: 16px; flex-wrap: wrap; margin: 22px 0 6px; }
+.b-calc, .b-reset { font: inherit; font-size: 1.25rem; font-weight: 600; border: 0; border-radius: 10px; padding: 13px 46px; cursor: pointer; }
+.b-calc { box-shadow: 0 4px 12px rgba(31, 95, 214, .25); }
+.b-calc { background: var(--btn); color: #fff; }
+.b-calc:hover { background: #3c74dc; }
+.b-reset { background: #fff; color: var(--navy); border: 1.5px solid #c3cfdd; }
+.b-reset:hover { background: #f2f6fa; }
+
+.result { margin-top: 22px; border: 1px solid #c9dcf7; background: var(--result); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.result h2 { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+.big { font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; color: var(--blue); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mult { display: inline-block; vertical-align: middle; margin-left: 10px; background: var(--sky); color: #fff; font-size: 0.95rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.sentence { margin: 0; font-size: 1.05rem; max-width: 75ch; }
+.rtable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: #fff; border-radius: 8px; overflow: hidden; }
+.rtable th, .rtable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e7ebf0; vertical-align: top; }
+.rtable th { font-weight: 700; width: 46%; }
+.rtable td b { font-size: 1.08rem; }
+.rtable td small { display: block; color: var(--muted); }
+.rtable tr:last-child th, .rtable tr:last-child td { border-bottom: 0; }
+.error { margin: 22px 0 0; background: #fdecec; border: 1px solid #f5c2c2; color: #7a1616; border-radius: 8px; padding: 12px 14px; }
+.share { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.share button { font: inherit; font-weight: 700; background: var(--soft-blue); color: #22303f; border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.share svg { width: 18px; height: 18px; }
+
+.listbox { border: 1.5px solid #cfe0f3; border-radius: 12px; overflow: hidden; }
+.listbox h2 { margin: 0; background: var(--sky-soft); border-bottom: 1.5px solid #cfe0f3; font-size: 1.1rem; font-weight: 600; color: var(--navy); padding: 12px 22px; }
+.listbox ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.listbox ul li { padding: 12px 16px; border-bottom: 1px solid #ececec; display: flex; gap: 10px; align-items: baseline; }
+.listbox ul li::before { content: ""; width: 7px; height: 7px; background: var(--sky); border-radius: 2px; flex: none; transform: translateY(-2px); }
+.listbox li button { font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--blue); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.listbox li button:hover { text-decoration: underline; }
+.listbox .text { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+.listbox .text p, .listbox .text ol { margin: 0; max-width: 75ch; }
+.listbox .text ol { padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.rate-status { color: var(--muted); font-size: 0.92rem; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9aa1ab; margin-right: 6px; vertical-align: middle; }
+.dot.live { background: #1f9d55; }
+
+footer { color: var(--muted); font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #ececec; padding-top: 14px; }
+footer a { color: inherit; }
+
+@media (max-width: 640px) {
+  .frow { grid-template-columns: 1fr; gap: 6px; }
+  .tool > h1 { padding: 12px 16px; font-size: 1.08rem; }
+  .tool > form, .tool > .result, .tool > .error, .tool > .share { margin-left: 16px; margin-right: 16px; }
+  .listbox ul { grid-template-columns: 1fr; }
+  .b-calc, .b-reset { flex: 1; padding: 12px 20px; }
+  .rtable th, .rtable td { display: block; width: 100%; }
+  .rtable th { border-bottom: 0; padding-bottom: 0; }
+  #amount { width: 100%; }
+}
+</style>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#hesapla"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#3fa9f5"/><path d="M11 27 L18 20 L23 24 L30 13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="13" r="2.6" fill="#fff"/></svg><b>Kaç <span>Paraydı?</span></b></a>
+    <nav aria-label="Bölümler">
+      <a href="#hesapla">Hesapla</a>
+      <a href="#ornekler">Örnekler</a>
+      <a href="#nasil">Nasıl Hesaplanır?</a>
+      <a href="#kaynaklar">Kaynaklar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="intro">“2019’da evi 3 milyona almıştım.” O para bugün kaç Türk lirası eder? Ödediğiniz tutarı ve tarihi girin, dolar kuru ve enflasyon üzerinden bugünkü değerini hesaplayalım.</p>
+
+  <section class="tool" id="hesapla">
+    <h1>Eski Paranın Bugünkü Değeri Hesaplama</h1>
+    <form id="form" autocomplete="off" novalidate>
+      <p class="note"><span class="req">*</span> Doldurulması zorunlu alanlar.</p>
+      <div class="frow">
+        <label for="amount"><span class="req">*</span> Ödenen Tutar:</label>
+        <div class="ctl"><input type="text" id="amount" inputmode="decimal" value="3.000.000"> <span>TL</span> <small>(Örn. 3.000.000 ya da 3 milyon)</small></div>
+      </div>
+      <div class="frow">
+        <label for="year"><span class="req">*</span> Yıl:</label>
+        <div class="ctl"><select id="year"></select></div>
+      </div>
+      <div class="frow">
+        <label for="month">Ay:</label>
+        <div class="ctl"><select id="month"></select> <small>Bilmiyorsanız yıl ortalaması kullanılır.</small></div>
+      </div>
+      <div class="check" id="oldtl-box" hidden>
+        <input type="checkbox" id="oldtl" checked>
+        <label for="oldtl">Tutarı eski TL ile yazdım (2005 öncesi, 6 sıfırlı para: 1.000.000 eski TL = 1 TL)</label>
+      </div>
+      <div class="buttons">
+        <button type="submit" class="b-calc">Hesapla</button>
+        <button type="button" class="b-reset" id="reset">Sıfırla</button>
+      </div>
+    </form>
+
+    <p class="error" id="error" hidden></p>
+    <div class="result" id="result" aria-live="polite">
+      <h2>Bugünün parasıyla</h2>
+      <div><span class="big" id="big">—</span><span class="mult" id="mult" hidden></span></div>
+      <p class="sentence" id="sentence"></p>
+      <table class="rtable">
+        <tr><th>O zaman dolar olarak</th><td><b id="d-usdthen">—</b><small id="d-ratethen"></small></td></tr>
+        <tr><th>Bugünün doları ile</th><td><b id="d-usdtoday">—</b><small id="d-infl"></small></td></tr>
+        <tr><th>Sadece kur farkıyla</th><td><b id="d-nominal">—</b><small>ABD enflasyonu eklenmeden, o günkü dolar × bugünkü kur</small></td></tr>
+        <tr><th>Bugünkü dolar kuru</th><td><b id="d-ratenow">—</b><small id="d-ratenow-s"></small></td></tr>
+      </table>
+    </div>
+    <div class="share">
+      <button type="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Sonucu Kopyala</span></button>
+    </div>
+  </section>
+
+  <section class="listbox" id="ornekler">
+    <h2>Örnek Hesaplamalar</h2>
+    <ul>
+      <li><button type="button" class="chip" data-a="3.000.000" data-y="2019" data-m="0">2019’da 3 milyon TL’lik ev</button></li>
+      <li><button type="button" class="chip" data-a="1.000" data-y="2010" data-m="0">2010’da 1.000 TL maaş</button></li>
+      <li><button type="button" class="chip" data-a="350.000" data-y="2021" data-m="6">Haziran 2021’de 350 bin TL’lik araba</button></li>
+      <li><button type="button" class="chip" data-a="1 milyar" data-y="1998" data-m="0">1998’de 1 milyar eski TL</button></li>
+    </ul>
+  </section>
+
+  <section class="listbox" id="nasil">
+    <h2>Nasıl Hesaplanır?</h2>
+    <div class="text">
+      <ol>
+        <li>Tutar, o ayın (ya da o yılın ortalama) dolar kuruyla dolara çevrilir.</li>
+        <li>Bu dolar, ABD enflasyonu kadar büyütülerek bugünün dolarına getirilir.</li>
+        <li>Bugünün doları, bugünkü kurla tekrar Türk lirasına çevrilir.</li>
+      </ol>
+      <p>Yani sonuç, “o para dolarda tutulsaydı ve değerini koruyabilseydi bugün kaç lira ederdi?” sorusunun cevabıdır. Ev, araba gibi tek tek malların fiyatı bundan farklı değişmiş olabilir.</p>
+      <p class="rate-status"><span class="dot" id="rate-dot"></span><span id="rate-status">Bugünkü kur alınıyor…</span></p>
+    </div>
+  </section>
+
+  <footer id="kaynaklar">
+    <span>Veriler: dolar kuru (aylık ortalama) ve ABD tüketici fiyat endeksi, <a href="https://fred.stlouisfed.org/series/CCUSMA02TRM618N" target="_blank" rel="noopener">FRED</a> / <a href="https://fred.stlouisfed.org/series/CPIAUCNS" target="_blank" rel="noopener">ABD Çalışma İstatistikleri Bürosu</a>. Canlı kur: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.</span>
+    <span id="data-range"></span>
+    <span>Bu site bilgi amaçlıdır, yatırım tavsiyesi değildir.</span>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var K = window.KP;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmtTL = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+  var fmtUSD = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+  var fmt2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var fmtRate = function (r) { return r < 0.01 ? new Intl.NumberFormat("tr-TR", { maximumSignificantDigits: 3 }).format(r) : fmt2.format(r); };
+  var pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 0 });
+
+  var lastMonthRate = K.TRY[K.LAST];
+  var rateNow = lastMonthRate;
+  var rateLive = false;
+  var rateDate = null;
+
+  // Yıl ve ay seçicileri
+  var ySel = $("year"), mSel = $("month");
+  for (var y = K.LAST_YEAR; y >= K.FIRST_YEAR; y--) {
+    var o = document.createElement("option"); o.value = y; o.textContent = y; ySel.appendChild(o);
+  }
+  function fillMonths() {
+    var keep = mSel.value;
+    mSel.innerHTML = "";
+    var all = document.createElement("option"); all.value = "0"; all.textContent = "Bilmiyorum (yıl ortalaması)"; mSel.appendChild(all);
+    var year = +ySel.value;
+    K.AYLAR.forEach(function (name, i) {
+      var k = year + "-" + (i < 9 ? "0" : "") + (i + 1);
+      if (K.TRY[k] === undefined) return;
+      var op = document.createElement("option"); op.value = i + 1; op.textContent = name; mSel.appendChild(op);
+    });
+    if ([].some.call(mSel.options, function (op) { return op.value === keep; })) mSel.value = keep;
+  }
+  ySel.value = "2019";
+  fillMonths();
+
+  $("data-range").textContent = "Veri aralığı: " + K.monthName(K.FIRST) + " – " + K.monthName(K.LAST) + ". Ekim 2025 ABD enflasyon verisi yayımlanmadığı için Eylül ve Kasım ortalaması kullanıldı.";
+
+  var current = null;
+
+  // Türkçe bulunma eki: 2019'da, 1998'de, 2023'te
+  function locative(year) {
+    var n = year % 1000, last;
+    if (n === 0) last = "bin";
+    else if (n % 100 === 0) last = "yüz";
+    else if (n % 10 === 0) last = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"][(n % 100) / 10];
+    else last = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"][n % 10];
+    var vowels = last.match(/[aıoueiöü]/g), v = vowels[vowels.length - 1];
+    var back = "aıou".indexOf(v) >= 0;
+    var hard = /[çfhkpsşt]$/.test(last);
+    return year + "’" + (hard ? "t" : "d") + (back ? "a" : "e");
+  }
+
+  function render() {
+    var year = +ySel.value, month = +mSel.value;
+    var oldBox = $("oldtl-box");
+    oldBox.hidden = year >= 2005;
+    var raw = K.parseAmount($("amount").value);
+    var err = $("error");
+    if (!(raw > 0)) {
+      err.textContent = "Tutarı rakamla yazın, örneğin 3.000.000 ya da 3 milyon.";
+      err.hidden = false; $("result").hidden = true; current = null; return;
+    }
+    var amountTL = (year < 2005 && $("oldtl").checked) ? raw / 1e6 : raw;
+    var r = K.compute(amountTL, year, month, rateNow);
+    if (!r) {
+      err.textContent = "Bu tarih için veri yok. En son veri " + K.monthName(K.LAST) + ".";
+      err.hidden = false; $("result").hidden = true; current = null; return;
+    }
+    err.hidden = true; $("result").hidden = false;
+
+    var when = (month ? K.AYLAR[month - 1] + " " : "") + locative(year);
+    var paid = (year < 2005 && $("oldtl").checked) ? fmtTL.format(raw) + " eski TL" : fmtTL.format(raw) + " ₺";
+    $("big").textContent = "≈ " + fmtTL.format(r.tlToday) + " ₺";
+    var sentence = when + " ödenen " + paid + ", bugünün parasıyla yaklaşık " + fmtTL.format(r.tlToday) + " ₺ ediyor.";
+    $("sentence").innerHTML = when + " ödenen <b>" + paid + "</b>, o zaman <b>" + fmtUSD.format(r.usdThen) + " $</b> ediyordu. ABD enflasyonuyla bu bugün <b>" + fmtUSD.format(r.usdToday) + " $</b> eder, bugünkü kurla da yaklaşık <b>" + fmtTL.format(r.tlToday) + " ₺</b>.";
+    var m = $("mult");
+    if (r.multiple >= 1.05) { m.textContent = (r.multiple >= 100 ? fmtTL.format(r.multiple) : fmt2.format(r.multiple).replace(/,00$/, "")) + " katı"; m.hidden = false; }
+    else m.hidden = true;
+
+    $("d-usdthen").textContent = fmtUSD.format(r.usdThen) + " $";
+    $("d-ratethen").textContent = r.period.label + " kuru: 1 $ = " + fmtRate(r.period.rate) + " ₺" + (month ? "" : (r.period.months < 12 ? " (" + r.period.months + " aylık ortalama)" : ""));
+    $("d-usdtoday").textContent = fmtUSD.format(r.usdToday) + " $";
+    $("d-infl").textContent = "O tarihten bu yana ABD enflasyonu: " + pct.format(r.usInflation);
+    $("d-nominal").textContent = fmtTL.format(r.tlNominalRate) + " ₺";
+    $("d-ratenow").textContent = "1 $ = " + fmt2.format(rateNow) + " ₺";
+    $("d-ratenow-s").textContent = rateLive ? "Canlı kur" + (rateDate ? ", " + rateDate : "") : K.monthName(K.LAST) + " ortalaması (canlı kur alınamadı)";
+    current = sentence;
+  }
+
+  ySel.addEventListener("change", function () { fillMonths(); $("oldtl-box").hidden = +ySel.value >= 2005; });
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); render(); });
+  $("reset").addEventListener("click", function () {
+    $("amount").value = ""; ySel.value = String(K.LAST_YEAR - 5); fillMonths(); mSel.value = "0";
+    $("oldtl").checked = true; $("oldtl-box").hidden = true;
+    $("result").hidden = true; $("error").hidden = true; current = null; $("amount").focus();
+  });
+
+  document.querySelectorAll(".chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("amount").value = b.dataset.a; ySel.value = b.dataset.y; fillMonths(); mSel.value = b.dataset.m;
+      if (+b.dataset.y < 2005) $("oldtl").checked = true;
+      render();
+      $("hesapla").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  $("copy").addEventListener("click", function () {
+    if (!current) return;
+    var text = current + " (kacparaydi)";
+    var btn = this;
+    var lbl = btn.querySelector("span");
+    var done = function () { lbl.textContent = "Kopyalandı"; setTimeout(function () { lbl.textContent = "Sonucu Kopyala"; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.getSelection().selectAllChildren($("sentence")); });
+    } else { window.getSelection().selectAllChildren($("sentence")); }
+  });
+
+  // Canlı kur: alınamazsa son aylık ortalama kullanılır ve bu açıkça yazılır.
+  function setStatus() {
+    $("rate-dot").className = "dot" + (rateLive ? " live" : "");
+    $("rate-status").textContent = rateLive
+      ? "Bugünkü kur canlı olarak alındı: 1 $ = " + fmt2.format(rateNow) + " ₺" + (rateDate ? " (" + rateDate + ")" : "") + ". ABD enflasyonu " + K.monthName(K.LAST) + " verisine kadar."
+      : "Canlı kur alınamadı. " + K.monthName(K.LAST) + " ortalama kuru kullanılıyor: 1 $ = " + fmt2.format(rateNow) + " ₺.";
+  }
+  render();
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
+  fetch("https://open.er-api.com/v6/latest/USD", ctrl ? { signal: ctrl.signal } : {})
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      clearTimeout(timer);
+      var t = j && j.rates && j.rates.TRY;
+      if (j.result === "success" && t > 0) {
+        rateNow = t; rateLive = true;
+        if (j.time_last_update_unix) rateDate = new Date(j.time_last_update_unix * 1000).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+      }
+      setStatus(); if (current) render();
+    })
+    .catch(function () { clearTimeout(timer); setStatus(); if (current) render(); });
+})();
+</script>
+
+</body>
+</html>
