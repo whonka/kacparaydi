@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kacparaydi.com.tr/sitemap.xml
+Sitemap: https://kacparaydi.net/sitemap.xml
